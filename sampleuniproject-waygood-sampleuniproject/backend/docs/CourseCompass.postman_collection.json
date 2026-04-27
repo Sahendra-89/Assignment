@@ -1,0 +1,202 @@
+{
+  "info": {
+    "name": "Course Compass API",
+    "description": "Complete API collection for Course Compass MERN backend.\n\nSetup:\n1. Set the `base_url` variable to your API URL (default: http://localhost:5000/api)\n2. Run 'Admin Signup' or 'Admin Login' first — the token auto-saves to the `token` variable.\n3. All protected routes automatically use the saved token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "course-compass"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token",    "value": "",                          "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🏥 Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:5000/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Admin Signup",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('token', pm.response.json().token); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/signup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@coursecompass.com\",\n  \"password\": \"Admin@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); pm.test('Token received', () => pm.expect(pm.response.json().token).to.be.a('string')); }"],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@coursecompass.com\",\n  \"password\": \"Admin@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Profile (Protected)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📚 Courses",
+      "item": [
+        {
+          "name": "Get All Courses",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/courses",
+              "host": ["{{base_url}}"],
+              "path": ["courses"]
+            }
+          }
+        },
+        {
+          "name": "Search Courses",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/courses?search=machine+learning&level=Postgraduate&page=1&limit=10",
+              "query": [
+                { "key": "search", "value": "machine learning" },
+                { "key": "level",  "value": "Postgraduate" },
+                { "key": "page",   "value": "1" },
+                { "key": "limit",  "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filter by Category",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/courses?category=Computer+Science&sortBy=firstYearTuitionFee&order=asc",
+              "query": [
+                { "key": "category", "value": "Computer Science" },
+                { "key": "sortBy",   "value": "firstYearTuitionFee" },
+                { "key": "order",    "value": "asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Course by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/courses/REPLACE_WITH_MONGO_ID"
+          }
+        },
+        {
+          "name": "Upload Courses CSV (Protected)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/courses/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "course_template.csv",
+                  "description": "Select your courses CSV file"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🤖 AI Recommendations",
+      "item": [
+        {
+          "name": "Get Recommendations - Beginner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/recommendations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Python programming\",\n  \"skillLevel\": \"beginner\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Recommendations - Intermediate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/recommendations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"machine learning\",\n  \"skillLevel\": \"intermediate\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Recommendations - Advanced",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/recommendations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"distributed systems\",\n  \"skillLevel\": \"advanced\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛡️ Admin",
+      "item": [
+        {
+          "name": "Get Dashboard Stats (Protected)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/admin/dashboard"
+          }
+        }
+      ]
+    }
+  ]
+}
